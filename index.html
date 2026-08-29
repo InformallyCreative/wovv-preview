@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOVV — Dashboard</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --panel:#141417; --panel2:#1b1b1f; --line:rgba(255,255,255,.08);
+    --line2:rgba(255,255,255,.14); --tx:#f4f5f3; --tx2:#a2a5a0; --tx3:#6b6e69;
+    --lime:#c9f24e; --lime-dim:rgba(201,242,78,.14); --good:#8fe388; --warn:#f2c14e;
+    --font:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  .card,.kpi,.cm,.fx,.camp,.fe{min-width:0}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;background-image:radial-gradient(900px 500px at 80% -10%,rgba(201,242,78,.06),transparent);}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+  /* top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--lime);display:grid;place-items:center;
+    font-weight:800;color:#0a0a0b;font-size:19px;line-height:1}
+  .word{font-weight:800;letter-spacing:.14em;font-size:16px}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:8px 13px;font-size:12.5px;color:var(--tx2)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(143,227,136,.16)}
+  .layout{display:grid;grid-template-columns:210px 1fr;gap:22px}
+  /* nav */
+  nav{display:flex;flex-direction:column;gap:3px}
+  .nav-i{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:var(--tx2);font-size:14.5px;font-weight:500}
+  .nav-i .ic{width:18px;text-align:center;opacity:.9}
+  .nav-i.on{background:var(--panel);color:var(--tx);border:1px solid var(--line)}
+  .nav-i.on .ic{color:var(--lime)}
+  .seg{margin:16px 0 7px;padding-left:13px;font-size:11px;letter-spacing:.12em;color:var(--tx3);text-transform:uppercase}
+  /* cards */
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 17px}
+  .kpi .lab{font-size:12.5px;color:var(--tx3);margin-bottom:9px}
+  .kpi .num{font-size:27px;font-weight:800;letter-spacing:-.02em}
+  .kpi .sub{font-size:12px;color:var(--tx2);margin-top:5px}
+  .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:11px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:3px;background:var(--lime)}
+  .row2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}
+  .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .h b{font-size:15px;font-weight:700}
+  .h .mini{font-size:12px;color:var(--tx3)}
+  /* campaigns */
+  .camp{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line)}
+  .camp:first-of-type{border-top:0}
+  .camp .ci{width:38px;height:38px;border-radius:11px;background:var(--lime-dim);display:grid;place-items:center;color:var(--lime);font-size:17px;flex:none}
+  .camp .cm{flex:1;min-width:0}
+  .camp .cm .t{font-size:14px;font-weight:600}
+  .camp .cm .s{font-size:12px;color:var(--tx3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sw{width:40px;height:23px;border-radius:999px;background:var(--lime);position:relative;flex:none}
+  .sw:after{content:"";position:absolute;top:2.5px;right:2.5px;width:18px;height:18px;border-radius:50%;background:#0a0a0b}
+  .sw.off{background:rgba(255,255,255,.14)}
+  .sw.off:after{right:auto;left:2.5px;background:#e9ebe6}
+  /* feed */
+  .fe{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .fe:first-of-type{border-top:0}
+  .fe .fi{width:26px;height:26px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:13px;flex:none}
+  .fe .fx{flex:1}
+  .fe .fx .ft{color:var(--tx2)}
+  .fe .fx .ft b{color:var(--tx);font-weight:600}
+  .fe .fw{font-size:11.5px;color:var(--tx3);white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:var(--lime-dim);color:var(--lime);font-weight:600}
+  .tag.g{background:rgba(143,227,136,.14);color:var(--good)}
+  /* pacing */
+  .pace{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+  .pace:first-of-type{border-top:0}
+  .pace span{color:var(--tx3)}
+  .pace b{font-weight:600}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#0a0a0b;font-weight:700;
+    border:0;border-radius:11px;padding:11px 15px;font-size:14px;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line2)}
+  @media(max-width:820px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    nav{display:none}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row2{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:520px){
+    .wrap{padding:16px 14px 46px;overflow-x:hidden}
+    .top{flex-wrap:wrap;gap:12px}
+    .top > div:last-child{flex-basis:100%;gap:8px}
+    .pill{font-size:11.5px;padding:7px 11px}
+    .kpi .num{font-size:23px}
+    .camp .cm .s,.fe .fx{min-width:0}
+    .fe .ft{overflow:hidden}
+  }
+</style>
+
+<style id="gate-css">
+  #gate{position:fixed;inset:0;z-index:99;background:#0a0a0b;display:grid;place-items:center;
+    background-image:radial-gradient(700px 420px at 50% 8%,rgba(201,242,78,.10),transparent);}
+  #gate .box{width:330px;max-width:88vw;text-align:center}
+  #gate .lg{width:56px;height:56px;border-radius:15px;background:var(--lime);display:grid;place-items:center;
+    font-weight:800;color:#0a0a0b;font-size:30px;margin:0 auto 16px}
+  #gate h1{font-size:20px;margin:0 0 4px;letter-spacing:.02em}
+  #gate p{color:var(--tx3);font-size:13px;margin:0 0 22px}
+  #gate input{width:100%;background:var(--panel);border:1px solid var(--line2);color:var(--tx);
+    border-radius:12px;padding:13px 14px;font-size:15px;margin-bottom:10px;font-family:var(--font)}
+  #gate input:focus{outline:none;border-color:var(--lime)}
+  #gate button{width:100%;background:var(--lime);color:#0a0a0b;font-weight:700;border:0;border-radius:12px;
+    padding:13px;font-size:15px;cursor:pointer;font-family:var(--font)}
+  #gate .err{color:#ff6b6b;font-size:12.5px;height:16px;margin-top:8px}
+  #gate .note{margin-top:18px;font-size:11.5px;color:var(--tx3);line-height:1.5}
+  body.locked{overflow:hidden}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <div class="lg">W</div>
+    <h1>WOVV</h1>
+    <p>Depop growth, at your pace.</p>
+    <form onsubmit="return wovvLogin(event)">
+      <input id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
+      <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+      <button type="submit">Log in</button>
+      <div class="err" id="err"></div>
+    </form>
+    <div class="note">Preview build. Numbers are sample data;<br>buttons aren't wired to a backend yet.</div>
+  </div>
+</div>
+<script>
+  document.body.classList.add('locked');
+  if(sessionStorage.getItem('wovv_in')==='1'){ document.getElementById('gate').style.display='none'; document.body.classList.remove('locked'); }
+  function wovvLogin(e){ e.preventDefault();
+    var u=document.getElementById('u').value.trim().toLowerCase(), p=document.getElementById('p').value;
+    if(u==='tyler' && p==='wovv2026'){ sessionStorage.setItem('wovv_in','1');
+      document.getElementById('gate').style.display='none'; document.body.classList.remove('locked'); }
+    else { document.getElementById('err').textContent='Wrong username or password.'; }
+    return false; }
+</script>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">W</div><div class="word">WOVV</div></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="pill"><span class="dot"></span>Extension connected</span>
+      <span class="pill">Depop · <b style="color:var(--tx)">your_shop</b></span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav>
+      <div class="nav-i on"><span class="ic">◫</span> Dashboard</div>
+      <div class="nav-i"><span class="ic">◎</span> Campaigns</div>
+      <div class="nav-i"><span class="ic">✉</span> Inbox</div>
+      <div class="nav-i"><span class="ic">≣</span> Listings</div>
+      <div class="nav-i"><span class="ic">⟳</span> Activity</div>
+      <div class="seg">Account</div>
+      <div class="nav-i"><span class="ic">⚙</span> Pacing &amp; safety</div>
+      <div class="nav-i"><span class="ic">◐</span> Settings</div>
+    </nav>
+
+    <main>
+      <div class="grid kpis">
+        <div class="card kpi"><div class="lab">Actions today</div><div class="num">148</div>
+          <div class="sub">of 400 daily cap</div><div class="bar"><i style="width:37%"></i></div></div>
+        <div class="card kpi"><div class="lab">New followers</div><div class="num">+62</div>
+          <div class="sub"><span style="color:var(--good)">▲ 18%</span> vs last week</div><div class="bar"><i style="width:64%"></i></div></div>
+        <div class="card kpi"><div class="lab">Relists</div><div class="num">21</div>
+          <div class="sub">refreshed today</div><div class="bar"><i style="width:52%"></i></div></div>
+        <div class="card kpi"><div class="lab">Follow-backs</div><div class="num">41%</div>
+          <div class="sub">rolling 7-day</div><div class="bar"><i style="width:41%"></i></div></div>
+      </div>
+
+      <div class="row2">
+        <div class="card">
+          <div class="h"><b>Active campaigns</b><span class="mini">3 running · 1 paused</span></div>
+
+          <div class="camp">
+            <div class="ci">◎</div>
+            <div class="cm"><div class="t">Follow buyers of @thriftontick</div>
+              <div class="s">62 / 150 today · likes their recent buyers, paced</div></div>
+            <div class="sw"></div>
+          </div>
+          <div class="camp">
+            <div class="ci">⟳</div>
+            <div class="cm"><div class="t">Auto-relist stale listings</div>
+              <div class="s">refreshes items older than 7 days · 21 done</div></div>
+            <div class="sw"></div>
+          </div>
+          <div class="camp">
+            <div class="ci">♥</div>
+            <div class="cm"><div class="t">Like in #vintagemenswear</div>
+              <div class="s">40 / 120 today · warm-up engagement</div></div>
+            <div class="sw"></div>
+          </div>
+          <div class="camp">
+            <div class="ci" style="background:rgba(255,255,255,.06);color:var(--tx3)">✉</div>
+            <div class="cm"><div class="t" style="color:var(--tx2)">Thank-you DM on sale</div>
+              <div class="s">paused · needs message template</div></div>
+            <div class="sw off"></div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn">+ New campaign</button>
+            <button class="btn ghost">Queue a one-off</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="h"><b>Pacing</b><span class="mini">safe mode</span></div>
+          <div class="pace"><span>Next action in</span><b>~2m 40s</b></div>
+          <div class="pace"><span>Active hours</span><b>8:00 – 22:00</b></div>
+          <div class="pace"><span>Hourly budget</span><b>34 / 60</b></div>
+          <div class="pace"><span>Status</span><span class="tag g">healthy</span></div>
+          <div class="pace"><span>Last check-in</span><b>28s ago</b></div>
+          <div style="margin-top:14px;padding:12px;border-radius:12px;background:var(--panel2);font-size:12.5px;color:var(--tx2);line-height:1.5">
+            Runs in your own Depop session, on your machine. Jitter + caps + active-hours. Hard-stops on any 429 or captcha.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="h"><b>Live activity</b><span class="mini">everything is logged</span></div>
+        <div class="fe"><div class="fi">⟳</div><div class="fx"><div class="ft"><b>Relisted</b> “Grey wool-blend zip jacket, size L” — fresh in search <span class="tag">relist</span></div></div><div class="fw">just now</div></div>
+        <div class="fe"><div class="fi">＋</div><div class="fx"><div class="ft"><b>Followed</b> @mel_vintage_co — buyer of @thriftontick</div></div><div class="fw">1m</div></div>
+        <div class="fe"><div class="fi">♥</div><div class="fx"><div class="ft"><b>Liked</b> “Vintage Nike tee” in #vintagemenswear</div></div><div class="fw">3m</div></div>
+        <div class="fe"><div class="fi">＋</div><div class="fx"><div class="ft"><b>Followed</b> @archivethreads_au</div></div><div class="fw">5m</div></div>
+        <div class="fe"><div class="fi">⟳</div><div class="fx"><div class="ft"><b>Relisted</b> “Carhartt work jacket” <span class="tag">relist</span></div></div><div class="fw">9m</div></div>
+        <div class="fe"><div class="fi">↩</div><div class="fx"><div class="ft"><b>Unfollowed</b> @old_no_followback — 14-day no follow-back</div></div><div class="fw">12m</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
